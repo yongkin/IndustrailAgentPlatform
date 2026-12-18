@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 向量入库工作台</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --border: #e3e8f0;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --err: #dc2626;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  header {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb);
+    color: #fff;
+    padding: 26px 32px 22px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; opacity: .82; font-size: 13px; }
+  .wrap { max-width: 1180px; margin: 22px auto 40px; padding: 0 20px; }
+  .toolbar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 16px; margin-bottom: 18px;
+  }
+  .toolbar label { color: var(--muted); }
+  .toolbar input[type="text"] { flex: 0 0 240px; }
+  .status-pill {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+  .dot.ok { background: var(--ok); }
+  .dot.err { background: var(--err); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 16px; }
+  .card .hint { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; font: inherit; color: inherit; background: #fff;
+  }
+  textarea { resize: vertical; min-height: 76px; }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+  }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .field { flex: 1 1 120px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--primary); background: var(--primary); color: #fff;
+    padding: 9px 18px; border-radius: 8px; font: inherit; cursor: pointer;
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn.ghost { background: #fff; color: var(--primary); }
+  .btn.ghost:hover { background: #eff6ff; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .picker { display: flex; gap: 10px; flex-wrap: wrap; }
+  .file-summary {
+    margin-top: 12px; padding: 10px 12px; background: #f8fafc;
+    border: 1px dashed var(--border); border-radius: 8px;
+    font-size: 12.5px; color: var(--muted); min-height: 42px;
+  }
+  .file-summary b { color: var(--text); }
+  .file-list { margin: 6px 0 0; padding-left: 18px; max-height: 120px; overflow: auto; }
+  .file-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress { height: 6px; background: #e5e7eb; border-radius: 999px; margin-top: 14px; overflow: hidden; display: none; }
+  .progress > span { display: block; height: 100%; width: 0; background: var(--primary); transition: width .2s; }
+  .actions { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 16px; }
+  .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .stat .k { font-size: 11.5px; color: var(--muted); }
+  .stat .v { font-size: 18px; font-weight: 600; margin-top: 2px; }
+  .errors { margin-top: 12px; border: 1px solid #fecaca; background: #fef2f2; border-radius: 8px; padding: 10px 12px; }
+  .errors h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--err); }
+  .errors ul { margin: 0; padding-left: 18px; color: #7f1d1d; font-size: 12.5px; max-height: 140px; overflow: auto; }
+  .msg { margin-top: 12px; font-size: 13px; }
+  .msg.err { color: var(--err); }
+  .hits { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .hit { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; background: #fff; }
+  .hit-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .score { background: #eff6ff; color: var(--primary); font-weight: 600; font-size: 12px; border-radius: 999px; padding: 2px 10px; }
+  .source { font-size: 12.5px; color: var(--muted); word-break: break-all; }
+  .hit-text { white-space: pre-wrap; font-size: 13px; color: #374151; }
+  .empty { color: var(--muted); text-align: center; padding: 24px 0; font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 0 28px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FDE 向量入库工作台</h1>
+  <p>选择本地文件夹上传，切片向量化后写入 Milvus，并可即时检索验证</p>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <label for="collection">目标集合</label>
+    <input id="collection" type="text" value="fde_documents" spellcheck="false">
+    <span class="status-pill"><span id="milvusDot" class="dot"></span><span id="milvusStatus">Milvus 状态检查中…</span></span>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>文件夹入库</h2>
+      <p class="hint">浏览器会把所选文件夹按原目录结构上传到服务端，入库完成后自动清理暂存目录。</p>
+
+      <div class="picker">
+        <button id="pickFolder" class="btn ghost" type="button">选择文件夹</button>
+        <button id="pickFiles" class="btn ghost" type="button">选择单个文件</button>
+        <input id="folderInput" type="file" webkitdirectory multiple hidden>
+        <input id="filesInput" type="file" multiple hidden>
+      </div>
+
+      <div id="fileSummary" class="file-summary">尚未选择文件</div>
+
+      <div class="row">
+        <div class="field">
+          <label for="mode">入库模式</label>
+          <select id="mode">
+            <option value="replace" selected>replace（覆盖同来源旧切片）</option>
+            <option value="skip">skip（已入库文件跳过）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="chunkSize">切片长度</label>
+          <input id="chunkSize" type="number" value="800" min="100" max="8000" step="50">
+        </div>
+        <div class="field">
+          <label for="overlap">重叠长度</label>
+          <input id="overlap" type="number" value="100" min="0" max="4000" step="10">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="ingestBtn" class="btn" type="button" disabled>上传并入库到 Milvus</button>
+        <span id="ingestMsg" class="msg"></span>
+      </div>
+      <div id="progress" class="progress"><span></span></div>
+
+      <div id="ingestResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>向量检索</h2>
+      <p class="hint">查询文本会用同一 Embedder 编码，在目标集合中做相似度检索。</p>
+
+      <label for="query" class="hint">查询内容</label>
+      <textarea id="query" placeholder="例如：向量检索验收清单有哪些检查项"></textarea>
+
+      <div class="row">
+        <div class="field">
+          <label for="topK">返回条数</label>
+          <input id="topK" type="number" value="5" min="1" max="50">
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button id="searchBtn" class="btn" type="button" style="width:100%;">检索</button>
+        </div>
+      </div>
+
+      <div id="searchMsg" class="msg"></div>
+      <div id="hits" class="hits"></div>
+    </section>
+  </div>
+
+  <footer>FDE Deploy Test · 上传内容仅用于向量化入库，服务端暂存目录在入库结束后删除</footer>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const folderInput = $("folderInput");
+  const filesInput = $("filesInput");
+  const ingestBtn = $("ingestBtn");
+  let selectedFiles = [];
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1024 / 1024).toFixed(1) + " MB";
+  }
+
+  function setFiles(files) {
+    selectedFiles = Array.from(files || []).sort((a, b) =>
+      (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
+    const total = selectedFiles.reduce((sum, f) => sum + f.size, 0);
+    const rootName = selectedFiles[0]?.webkitRelativePath?.split("/")[0] || "";
+    const summary = $("fileSummary");
+    if (!selectedFiles.length) {
+      summary.textContent = "尚未选择文件";
+      ingestBtn.disabled = true;
+      return;
+    }
+    const names = selectedFiles.slice(0, 8).map((f) => {
+      const path = f.webkitRelativePath || f.name;
+      return `<li>${esc(path)}（${formatBytes(f.size)}）</li>`;
+    }).join("");
+    const more = selectedFiles.length > 8 ? `<li>… 其余 ${selectedFiles.length - 8} 个文件</li>` : "";
+    summary.innerHTML = `${rootName ? "<b>" + esc(rootName) + "</b> · " : ""}<b>${selectedFiles.length}</b> 个文件 · 共 ${formatBytes(total)}<ul class="file-list">${names}${more}</ul>`;
+    ingestBtn.disabled = false;
+  }
+
+  $("pickFolder").addEventListener("click", () => folderInput.click());
+  $("pickFiles").addEventListener("click", () => filesInput.click());
+  folderInput.addEventListener("change", () => setFiles(folderInput.files));
+  filesInput.addEventListener("change", () => setFiles(filesInput.files));
+
+  async function refreshStatus() {
+    const dot = $("milvusDot");
+    const text = $("milvusStatus");
+    try {
+      const res = await fetch("/health/milvus");
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        dot.className = "dot ok";
+        text.textContent = `Milvus ${data.server_version || ""} · ${Math.round(data.latency_ms || 0)} ms`;
+      } else {
+        dot.className = "dot err";
+        text.textContent = "Milvus 不可用";
+      }
+    } catch (err) {
+      dot.className = "dot err";
+      text.textContent = "Milvus 状态获取失败";
+    }
+  }
+
+  function renderIngestResult(data) {
+    const upload = data.upload || {};
+    const stats = [
+      ["接收文件", upload.files_received],
+      ["扫描文件", data.files_scanned],
+      ["成功入库", data.files_indexed],
+      ["跳过文件", data.files_skipped],
+      ["失败文件", data.files_failed],
+      ["写入切片", data.chunks_inserted],
+      ["耗时(ms)", data.duration_ms],
+      ["解析器", data.parser],
+    ];
+    let html = `<div class="stats">` + stats.map(([k, v]) =>
+      `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v ?? "-")}</div></div>`).join("") + `</div>`;
+    if (Array.isArray(data.errors) && data.errors.length) {
+      html += `<div class="errors"><h4>以下文件未能入库</h4><ul>` +
+        data.errors.map((e) => `<li>${esc(e.file)}：${esc(e.error)}</li>`).join("") + `</ul></div>`;
+    }
+    $("ingestResult").innerHTML = html;
+  }
+
+  function ingestFailed(message) {
+    $("ingestMsg").textContent = message;
+    $("ingestMsg").className = "msg err";
+    $("progress").style.display = "none";
+  }
+
+  ingestBtn.addEventListener("click", () => {
+    if (!selectedFiles.length) return;
+    const form = new FormData();
+    selectedFiles.forEach((file) => form.append("files", file, file.webkitRelativePath || file.name));
+    form.append("collection", $("collection").value.trim());
+    form.append("mode", $("mode").value);
+    form.append("chunk_size", $("chunkSize").value);
+    form.append("overlap", $("overlap").value);
+
+    const progress = $("progress");
+    const bar = progress.querySelector("span");
+    const msg = $("ingestMsg");
+    ingestBtn.disabled = true;
+    msg.className = "msg";
+    msg.textContent = "正在上传…";
+    $("ingestResult").innerHTML = "";
+    progress.style.display = "block";
+    bar.style.width = "0%";
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/ingest/upload");
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        const percent = Math.round((event.loaded / event.total) * 100);
+        bar.style.width = percent + "%";
+        msg.textContent = percent >= 100 ? "上传完成，正在解析并写入 Milvus…" : `正在上传… ${percent}%`;
+      }
+    };
+    xhr.onerror = () => { ingestFailed("网络错误，上传失败"); ingestBtn.disabled = false; };
+    xhr.onload = () => {
+      ingestBtn.disabled = false;
+      let data = null;
+      try { data = JSON.parse(xhr.responseText); } catch (err) { /* ignore */ }
+      if (xhr.status >= 200 && xhr.status < 300 && data) {
+        bar.style.width = "100%";
+        setTimeout(() => { progress.style.display = "none"; }, 400);
+        msg.textContent = data.ok ? "入库完成" : "入库完成，但存在失败文件";
+        msg.className = data.ok ? "msg" : "msg err";
+        renderIngestResult(data);
+        refreshStatus();
+      } else {
+        ingestFailed((data && data.detail && (data.detail.error || data.detail)) || `入库失败（HTTP ${xhr.status}）`);
+      }
+    };
+    xhr.send(form);
+  });
+
+  function renderHits(data) {
+    const container = $("hits");
+    if (!data.hits || !data.hits.length) {
+      container.innerHTML = `<div class="empty">没有命中结果，请确认集合已入库且查询词与内容相关</div>`;
+      return;
+    }
+    container.innerHTML = data.hits.map((hit) => `
+      <div class="hit">
+        <div class="hit-head">
+          <span class="score">相似度 ${Number(hit.score).toFixed(4)}</span>
+          <span class="source">${esc(hit.source)} · 切片 #${esc(hit.chunk_index)}</span>
+        </div>
+        <div class="hit-text">${esc(hit.text)}</div>
+      </div>`).join("");
+  }
+
+  $("searchBtn").addEventListener("click", async () => {
+    const query = $("query").value.trim();
+    const msg = $("searchMsg");
+    if (!query) { msg.textContent = "请输入查询内容"; msg.className = "msg err"; return; }
+    $("searchBtn").disabled = true;
+    msg.className = "msg";
+    msg.textContent = "检索中…";
+    $("hits").innerHTML = "";
+    try {
+      const res = await fetch("/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query,
+          collection: $("collection").value.trim() || null,
+          top_k: Number($("topK").value) || 5,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const detail = data && data.detail;
+        throw new Error((detail && (detail.error || detail)) || `检索失败（HTTP ${res.status}）`);
+      }
+      msg.textContent = `共 ${data.count} 条结果 · 集合 ${data.collection} · ${data.embedding}`;
+      renderHits(data);
+    } catch (err) {
+      msg.className = "msg err";
+      msg.textContent = err.message || "检索失败";
+    } finally {
+      $("searchBtn").disabled = false;
+    }
+  });
+
+  refreshStatus();
+  setInterval(refreshStatus, 30000);
+</script>
+</body>
+</html>

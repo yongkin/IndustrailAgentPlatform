@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# 环境与本地配置
+.env
+
+# 上传暂存目录（入库完成后自动清理，保留空目录也忽略）
+_uploads/
+.probe/
+
+# 测试与工具缓存
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.cache
+*.pdb
+*.dll
+*.txt
+*.pdf
+*.vsidx
+*.v2
+*.config
+*.bin
+*.exe
+

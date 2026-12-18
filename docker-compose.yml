@@ -1,0 +1,81 @@
+name: fde-deploy-test
+
+# 默认只启动应用，连接宿主机上已有的 Milvus（http://localhost:19530）。
+# 若本机没有 Milvus，可连同内置 Milvus 一起启动：
+#   MILVUS_URI=http://milvus:19530 docker compose --profile milvus up --build
+services:
+  app:
+    build:
+      context: .
+      args:
+        # 国内环境可用 PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple 加速构建
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+        INSTALL_ML: ${INSTALL_ML:-false}
+    image: fde-deploy-test:latest
+    ports:
+      - "8000:8000"
+    environment:
+      MILVUS_URI: ${MILVUS_URI:-http://host.docker.internal:19530}
+      MILVUS_TOKEN: ${MILVUS_TOKEN:-}
+      MILVUS_DB_NAME: ${MILVUS_DB_NAME:-default}
+      MILVUS_TIMEOUT: ${MILVUS_TIMEOUT:-10}
+      # 镜像默认不装 ML 依赖（INSTALL_ML=false），容器内用 hash 向量；
+      # 需本地模型时：docker compose build --build-arg INSTALL_ML=true 并改回 sentence_transformers
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-hash}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-256}
+      INGEST_ROOT: /data
+      INGEST_COLLECTION: ${INGEST_COLLECTION:-fde_documents}
+      INGEST_UPLOAD_MAX_MB: ${INGEST_UPLOAD_MAX_MB:-200}
+    volumes:
+      # 默认挂载示例文档；换成自己的目录即可入库。容器内只读，避免误写
+      - ./sample_docs:/data/docs:ro
+    tmpfs:
+      # 网页上传暂存目录：仅短期存放，入库结束后删除，无需持久化
+      - /data/_uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      milvus:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # 可选：Milvus Standalone（v3.0，内置 etcd，单容器即可运行）
+  # 仅在启用 milvus profile 时启动
+  milvus:
+    image: milvusdb/milvus:v3.0.7
+    profiles: ["milvus"]
+    command: ["milvus", "run", "standalone"]
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      COMMON_STORAGETYPE: local
+    volumes:
+      - ./deploy/milvus/embedEtcd.yaml:/milvus/configs/embedEtcd.yaml:ro
+      - ./deploy/milvus/user.yaml:/milvus/configs/user.yaml:ro
+      - milvus-data:/var/lib/milvus
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 5
+
+volumes:
+  milvus-data:

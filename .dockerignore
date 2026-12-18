@@ -1,0 +1,16 @@
+# 构建上下文排除项（README.md 需要保留，pip install 会读取）
+.venv/
+venv/
+.git/
+.gitignore
+.env
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+tests/
+.probe/
+_uploads/
+build/
+dist/
