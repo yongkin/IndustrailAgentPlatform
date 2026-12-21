@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Agent.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7c51f76e807ef40b5185e964d0fca2a8d0aae79c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Agent.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Agent.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
