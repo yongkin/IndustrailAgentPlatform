@@ -33,11 +33,18 @@ public sealed class OpenAiCompatibleLlmClient : ILLMClient
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         ArgumentNullException.ThrowIfNull(options);
         _options = options.Value;
+        Model = _options.Model;
         SystemPrompt = _options.SystemPrompt;
     }
 
     /// <inheritdoc />
+    public string? Model { get; set; }
+
+    /// <inheritdoc />
     public string? SystemPrompt { get; set; }
+
+    /// <inheritdoc />
+    public IReadOnlyList<ToolDefinition>? Tools { get; set; }
 
     /// <inheritdoc />
     public TokenUsage TotalUsage => new(Volatile.Read(ref _totalInputTokens), Volatile.Read(ref _totalOutputTokens));
@@ -137,21 +144,88 @@ public sealed class OpenAiCompatibleLlmClient : ILLMClient
         var payload = new List<ChatCompletionMessage>(messages.Count + 1);
         if (!string.IsNullOrWhiteSpace(SystemPrompt))
         {
-            payload.Add(new ChatCompletionMessage(ChatRoles.System, SystemPrompt));
+            payload.Add(new ChatCompletionMessage { Role = ChatRoles.System, Content = SystemPrompt });
         }
 
         foreach (var message in messages)
         {
-            payload.Add(new ChatCompletionMessage(message.Role, message.Content));
+            payload.Add(ToCompletionMessage(message));
         }
 
         return new ChatCompletionRequest
         {
-            Model = _options.Model,
+            Model = string.IsNullOrWhiteSpace(Model) ? _options.Model : Model,
             Messages = payload,
             Temperature = _options.Temperature,
             MaxTokens = _options.MaxOutputTokens,
+            Tools = BuildTools(),
         };
+    }
+
+    /// <summary>把 Core 层消息映射为 OpenAI 协议消息（保留工具调用与工具结果关联信息）。</summary>
+    private static ChatCompletionMessage ToCompletionMessage(ChatMessage message)
+    {
+        if (message.ToolCalls is { Count: > 0 })
+        {
+            return new ChatCompletionMessage
+            {
+                Role = message.Role,
+                Content = string.IsNullOrEmpty(message.Content) ? null : message.Content,
+                ToolCalls = message.ToolCalls.Select(call => new ChatCompletionToolCall
+                {
+                    Id = call.Id,
+                    Function = new ChatCompletionFunctionCall { Name = call.Name, Arguments = call.Arguments },
+                }).ToList(),
+            };
+        }
+
+        if (message.Role == ChatRoles.Tool)
+        {
+            return new ChatCompletionMessage
+            {
+                Role = message.Role,
+                Content = message.Content,
+                ToolCallId = message.ToolCallId,
+            };
+        }
+
+        return new ChatCompletionMessage { Role = message.Role, Content = message.Content };
+    }
+
+    /// <summary>把工具定义转换为协议格式；未配置工具时返回 null（请求不携带 tools 字段）。</summary>
+    private IReadOnlyList<ChatCompletionTool>? BuildTools()
+    {
+        if (Tools is null || Tools.Count == 0)
+        {
+            return null;
+        }
+
+        var tools = new List<ChatCompletionTool>(Tools.Count);
+        foreach (var tool in Tools)
+        {
+            JsonElement parameters;
+            try
+            {
+                using var document = JsonDocument.Parse(tool.ParametersJson);
+                parameters = document.RootElement.Clone();
+            }
+            catch (JsonException ex)
+            {
+                throw new InvalidOperationException($"工具 {tool.Name} 的参数 Schema 不是合法 JSON。", ex);
+            }
+
+            tools.Add(new ChatCompletionTool
+            {
+                Function = new ChatCompletionFunctionDefinition
+                {
+                    Name = tool.Name,
+                    Description = tool.Description,
+                    Parameters = parameters,
+                },
+            });
+        }
+
+        return tools;
     }
 
     private Uri BuildEndpoint()
@@ -179,6 +253,7 @@ public sealed class OpenAiCompatibleLlmClient : ILLMClient
         }
 
         var content = choice.Message.Content ?? string.Empty;
+        var toolCalls = MapToolCalls(choice.Message.ToolCalls);
         var usage = completion!.Usage is { } value
             ? new TokenUsage(value.PromptTokens, value.CompletionTokens)
             : EstimateUsage(messages, content);
@@ -186,11 +261,38 @@ public sealed class OpenAiCompatibleLlmClient : ILLMClient
         return new ChatReply
         {
             Content = content,
+            ToolCalls = toolCalls,
             Model = completion.Model ?? _options.Model,
             FinishReason = choice.FinishReason,
             Usage = usage,
             Duration = duration,
         };
+    }
+
+    /// <summary>从响应消息中提取工具调用；缺失函数名称时按非法响应处理。</summary>
+    private static IReadOnlyList<ToolCall>? MapToolCalls(IReadOnlyList<ChatCompletionToolCall>? calls)
+    {
+        if (calls is null || calls.Count == 0)
+        {
+            return null;
+        }
+
+        var result = new List<ToolCall>(calls.Count);
+        for (var i = 0; i < calls.Count; i++)
+        {
+            var call = calls[i];
+            var name = call.Function?.Name;
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new LlmResponseException("大模型返回的 tool_calls 缺少函数名称。");
+            }
+
+            // 个别兼容服务不返回调用 ID，此时生成兜底 ID 以保证 tool 结果消息可关联。
+            var id = string.IsNullOrWhiteSpace(call.Id) ? $"call_{i}_{Guid.NewGuid():N}" : call.Id;
+            result.Add(new ToolCall(id, name, call.Function?.Arguments ?? "{}"));
+        }
+
+        return result;
     }
 
     private TokenUsage EstimateUsage(IReadOnlyList<ChatMessage> messages, string replyContent)

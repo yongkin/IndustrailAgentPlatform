@@ -12,8 +12,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Agent.Core\Agent.Core.csproj" />
-    <ProjectReference Include="..\Agent.Providers\Agent.Providers.csproj" />
-    <ProjectReference Include="..\Agent.Runtime\Agent.Runtime.csproj" />
+    <ProjectReference Include="..\Agent.Providers\Agent.Providers.csproj" />    
+    <ProjectReference Include="..\Agent.Runtime\Agent.Runtime.csproj" />        
+    <ProjectReference Include="..\Agent.Tools\Agent.Tools.csproj" />
   </ItemGroup>
 
 </Project>

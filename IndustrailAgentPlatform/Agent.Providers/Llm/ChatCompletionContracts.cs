@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Agent.Providers.Llm;
@@ -16,12 +17,81 @@ internal sealed class ChatCompletionRequest
 
     [JsonPropertyName("max_tokens")]
     public int? MaxTokens { get; init; }
+
+    /// <summary>暴露给模型的工具定义；为 null 时不发送该字段。</summary>
+    [JsonPropertyName("tools")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ChatCompletionTool>? Tools { get; init; }
 }
 
-/// <summary>Chat Completions 消息体。</summary>
-internal sealed record ChatCompletionMessage(
-    [property: JsonPropertyName("role")] string Role,
-    [property: JsonPropertyName("content")] string Content);
+/// <summary>Chat Completions 消息体（请求与响应共用）。</summary>
+internal sealed class ChatCompletionMessage
+{
+    [JsonPropertyName("role")]
+    public required string Role { get; init; }
+
+    /// <summary>消息文本；assistant 仅发起工具调用时可为 null。</summary>
+    [JsonPropertyName("content")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Content { get; init; }
+
+    /// <summary>assistant 发起的工具调用列表（请求消息使用）。</summary>
+    [JsonPropertyName("tool_calls")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ChatCompletionToolCall>? ToolCalls { get; init; }
+
+    /// <summary>工具结果消息对应的调用 ID（仅 tool 角色消息使用）。</summary>
+    [JsonPropertyName("tool_call_id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ToolCallId { get; init; }
+}
+
+/// <summary>消息或响应中的一次工具调用。</summary>
+internal sealed class ChatCompletionToolCall
+{
+    [JsonPropertyName("id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Id { get; init; }
+
+    [JsonPropertyName("type")]
+    public string Type { get; init; } = "function";
+
+    [JsonPropertyName("function")]
+    public ChatCompletionFunctionCall? Function { get; init; }
+}
+
+/// <summary>工具调用的函数名称与参数。</summary>
+internal sealed class ChatCompletionFunctionCall
+{
+    [JsonPropertyName("name")]
+    public string? Name { get; init; }
+
+    [JsonPropertyName("arguments")]
+    public string? Arguments { get; init; }
+}
+
+/// <summary>请求中暴露给模型的工具定义。</summary>
+internal sealed class ChatCompletionTool
+{
+    [JsonPropertyName("type")]
+    public string Type { get; init; } = "function";
+
+    [JsonPropertyName("function")]
+    public required ChatCompletionFunctionDefinition Function { get; init; }
+}
+
+/// <summary>工具的 JSON Schema 定义。</summary>
+internal sealed class ChatCompletionFunctionDefinition
+{
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    [JsonPropertyName("description")]
+    public string? Description { get; init; }
+
+    [JsonPropertyName("parameters")]
+    public JsonElement? Parameters { get; init; }
+}
 
 /// <summary>OpenAI 兼容 Chat Completions 响应体。</summary>
 internal sealed class ChatCompletionResponse

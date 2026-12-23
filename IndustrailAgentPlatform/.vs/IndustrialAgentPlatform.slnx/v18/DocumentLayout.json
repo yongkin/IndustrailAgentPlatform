@@ -3,20 +3,20 @@
   "WorkspaceRootPath": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|solutionrelative:agent.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.api\\controllers\\chatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|solutionrelative:agent.api\\controllers\\chatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.api\\controllers\\faultanalysiscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|solutionrelative:agent.api\\controllers\\faultanalysiscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|solutionrelative:agent.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|solutionrelative:agent.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.api\\controllers\\faultanalysiscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{359D60BC-8137-9CD6-35A6-50A81D868443}|Agent.Api\\Agent.Api.csproj|solutionrelative:agent.api\\controllers\\faultanalysiscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{F862DC91-DE81-D37A-86E4-570A68724F7F}|Agent.Providers\\Agent.Providers.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.providers\\llm\\openaicompatiblellmclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -41,10 +41,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{BD131302-7303-45CD-A89E-AA2A8291B620}|Agent.Persistence\\Agent.Persistence.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.persistence\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{BD131302-7303-45CD-A89E-AA2A8291B620}|Agent.Persistence\\Agent.Persistence.csproj|solutionrelative:agent.persistence\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{AD2D465B-9653-8020-CE54-D63BCDB40AF7}|Agent.Tools\\Agent.Tools.csproj|d:\\workspace2\\fde\\industrailagentplatform\\agent.tools\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{AD2D465B-9653-8020-CE54-D63BCDB40AF7}|Agent.Tools\\Agent.Tools.csproj|solutionrelative:agent.tools\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -54,7 +50,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 1138,
-          "SelectedChildIndex": 15,
+          "SelectedChildIndex": 12,
           "Children": [
             {
               "$type": "Bookmark",
@@ -90,7 +86,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "FaultAnalysisController.cs",
               "DocumentMoniker": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\Controllers\\FaultAnalysisController.cs",
               "RelativeDocumentMoniker": "Agent.Api\\Controllers\\FaultAnalysisController.cs",
@@ -142,15 +138,16 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "ChatController.cs",
               "DocumentMoniker": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\Controllers\\ChatController.cs",
               "RelativeDocumentMoniker": "Agent.Api\\Controllers\\ChatController.cs",
               "ToolTip": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\Controllers\\ChatController.cs",
               "RelativeToolTip": "Agent.Api\\Controllers\\ChatController.cs",
-              "ViewState": "AgIAAA4AAAAAAAAAAADwvyQAAAAoAAAAAAAAAA==",
+              "ViewState": "AgIAAGkAAAAAAAAAAAA4wIIAAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-09T01:24:45.904Z",
+              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
@@ -168,7 +165,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 1,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\Program.cs",
               "RelativeDocumentMoniker": "Agent.Api\\Program.cs",
@@ -181,16 +178,15 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "appsettings.json",
               "DocumentMoniker": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\appsettings.json",
               "RelativeDocumentMoniker": "Agent.Api\\appsettings.json",
               "ToolTip": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\appsettings.json",
               "RelativeToolTip": "Agent.Api\\appsettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2026-12-08T05:54:47.915Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
@@ -217,19 +213,6 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-08T02:47:23.182Z",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "Class1.cs",
-              "DocumentMoniker": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Tools\\Class1.cs",
-              "RelativeDocumentMoniker": "Agent.Tools\\Class1.cs",
-              "ToolTip": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Tools\\Class1.cs",
-              "RelativeToolTip": "Agent.Tools\\Class1.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-08T02:44:17.753Z",
               "OwnerCaption": "%2"
             }
           ]

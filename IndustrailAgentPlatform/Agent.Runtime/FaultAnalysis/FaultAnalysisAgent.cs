@@ -1,32 +1,55 @@
 using System.Text.Json;
+using Agent.Core.Agents;
 using Agent.Core.FaultAnalysis;
 using Agent.Core.Llm;
+using Agent.Runtime.Agents;
 using Microsoft.Extensions.Logging;
 
 namespace Agent.Runtime.FaultAnalysis;
 
 /// <summary>
-/// 设备故障分析 Agent：使用专用 System Prompt 调用大模型，并把回复解析为结构化结果。
-/// 注册为瞬态服务：每次请求独占一个 ILLMClient 实例，覆盖 SystemPrompt 不会影响其它请求。
+/// 设备故障分析 Agent：使用专用 System Prompt 调用大模型，支持工具调用（function calling），
+/// 并把最终回复解析为结构化结果。
+/// 通过 <see cref="IAgentRuntime"/> 运行：每次分析按定义创建一个独立的运行实例，
+/// 系统提示词、工具列表与消息历史互不影响。
 /// </summary>
 public sealed class FaultAnalysisAgent : IFaultAnalysisAgent
 {
+    /// <summary>
+    /// 故障分析 Agent 定义：定义（不可变配置）与运行实例分离。
+    /// 工具名称与 Agent.Business 中注册的工具名称保持一致（Runtime 不直接引用业务模块）。
+    /// </summary>
+    private static readonly AgentDefinition Definition = new()
+    {
+        Id = "fault-analysis",
+        Name = "设备故障分析 Agent",
+        Description = "根据设备报警信息分析故障现象、根本原因、排查建议并评估风险等级。",
+        SystemPrompt = FaultAnalysisPrompts.SystemPrompt,
+        Tools =
+        [
+            "query_device_status",
+            "GetDeviceAlarm",
+            "GetTaskStatus",
+            "GetInventory",
+            "CreateWcsTask",
+        ],
+        MaxToolRounds = 5,
+    };
+
     /// <summary>允许的风险等级取值。</summary>
     private static readonly HashSet<string> AllowedRiskLevels =
         new(StringComparer.OrdinalIgnoreCase) { "LOW", "MEDIUM", "HIGH", "CRITICAL" };
 
-    private readonly ILLMClient _llmClient;
+    private readonly IAgentRuntime _agentRuntime;
     private readonly ILogger<FaultAnalysisAgent> _logger;
 
     /// <summary>初始化 Agent。</summary>
-    public FaultAnalysisAgent(ILLMClient llmClient, ILogger<FaultAnalysisAgent> logger)
+    public FaultAnalysisAgent(
+        IAgentRuntime agentRuntime,
+        ILogger<FaultAnalysisAgent> logger)
     {
-        _llmClient = llmClient ?? throw new ArgumentNullException(nameof(llmClient));
+        _agentRuntime = agentRuntime ?? throw new ArgumentNullException(nameof(agentRuntime));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-
-        // 使用故障分析专用 System Prompt（运行时从文件加载并缓存）。
-        // Agent 为瞬态服务，设置只作用于本实例持有的 ILLMClient，不影响其它请求。
-        _llmClient.SystemPrompt = FaultAnalysisPrompts.SystemPrompt;
     }
 
     /// <inheritdoc />
@@ -37,20 +60,25 @@ public sealed class FaultAnalysisAgent : IFaultAnalysisAgent
         ArgumentNullException.ThrowIfNull(input);
         Validate(input);
 
-        var reply = await _llmClient
-            .SendAsync(FaultAnalysisPrompts.BuildUserPrompt(input), cancellationToken)
-            .ConfigureAwait(false);
+        // 通过运行时按定义创建独立实例并执行，任务结束后由运行时回收实例。
+        var execution = await _agentRuntime.ExecuteAsync(
+            new AgentExecutionRequest
+            {
+                Definition = Definition,
+                Request = new AgentRequest { Input = FaultAnalysisPrompts.BuildUserPrompt(input) },
+            },
+            cancellationToken).ConfigureAwait(false);
 
-        var result = ParseResult(reply.Content);
-
+        var result = ParseResult(execution.Content);
         _logger.LogInformation(
-            "故障分析完成：设备={Device}，报警={AlarmCode}，风险等级={RiskLevel}，输入 {InputTokens} tokens，输出 {OutputTokens} tokens，耗时 {ElapsedMs}ms",
+            "故障分析完成：设备={Device}，报警={AlarmCode}，风险等级={RiskLevel}，工具调用 {ToolCalls} 次，输入 {InputTokens} tokens，输出 {OutputTokens} tokens，耗时 {ElapsedMs}ms",
             input.DeviceName,
             input.AlarmCode,
             result.RiskLevel,
-            reply.Usage.InputTokens,
-            reply.Usage.OutputTokens,
-            (long)reply.Duration.TotalMilliseconds);
+            execution.ToolCallCount,
+            execution.Usage.InputTokens,
+            execution.Usage.OutputTokens,
+            (long)execution.Duration.TotalMilliseconds);
 
         return result;
     }

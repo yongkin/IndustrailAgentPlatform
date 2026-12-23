@@ -6,9 +6,20 @@ namespace Agent.Core.Llm;
 public interface ILLMClient
 {
     /// <summary>
+    /// 模型名称。设置后覆盖客户端配置中的默认模型；为 null 或空白时使用默认模型。
+    /// </summary>
+    string? Model { get; set; }
+
+    /// <summary>
     /// System Prompt。设置后每次请求都作为 system 消息发送；为 null 或空白时不发送。
     /// </summary>
     string? SystemPrompt { get; set; }
+
+    /// <summary>
+    /// 暴露给大模型的工具列表。设置后请求携带 tools 字段，模型可返回 tool_calls 请求调用工具；
+    /// 为 null 或空集合时不发送 tools 字段（不启用工具调用）。
+    /// </summary>
+    IReadOnlyList<ToolDefinition>? Tools { get; set; }
 
     /// <summary>当前客户端实例累计的 Token 用量（仅统计成功调用）。</summary>
     TokenUsage TotalUsage { get; }

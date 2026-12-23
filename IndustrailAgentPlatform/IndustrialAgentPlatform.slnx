@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Agent.Api/Agent.Api.csproj" />
+  <Project Path="Agent.Business/Agent.Business.csproj" />
   <Project Path="Agent.Core/Agent.Core.csproj" />
   <Project Path="Agent.Harness/Agent.Harness.csproj" Id="662eb6e9-36a4-413a-adf6-75575868ab81" />
   <Project Path="Agent.Persistence/Agent.Persistence.csproj" Id="bd131302-7303-45cd-a89e-aa2a8291b620" />

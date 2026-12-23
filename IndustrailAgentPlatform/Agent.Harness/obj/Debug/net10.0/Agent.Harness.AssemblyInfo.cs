@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Agent.Harness")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7c51f76e807ef40b5185e964d0fca2a8d0aae79c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+576a51dd7b13275f15f5c35f83b7860ff5e4af6c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Agent.Harness")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Agent.Harness")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

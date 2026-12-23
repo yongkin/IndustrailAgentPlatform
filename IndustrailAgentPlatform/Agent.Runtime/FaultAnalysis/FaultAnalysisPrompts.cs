@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Agent.Core.FaultAnalysis;
@@ -15,13 +16,14 @@ public static class FaultAnalysisPrompts
 
     /// <summary>
     /// 输入构造与结果解析共用的 JSON 选项：snake_case 命名（与提示词契约一致），
-    /// 解析时忽略大小写，序列化时忽略 null 字段。
+    /// 解析时忽略大小写，序列化时忽略 null 字段，并保留中文原文（不转义为 \uXXXX）。
     /// </summary>
     internal static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         PropertyNameCaseInsensitive = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
     /// <summary>System Prompt 正文文件相对于程序目录（<see cref="AppContext.BaseDirectory"/>）的路径。</summary>

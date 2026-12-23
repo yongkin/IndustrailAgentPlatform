@@ -12,8 +12,12 @@ public sealed record ChatReply
     public required string Model { get; init; }
 
     /// <summary>
-    /// 结束原因，如 stop、length、content_filter；接口未返回时为 null。
+    /// 模型请求调用的工具列表；模型未发起工具调用时为 null。
+    /// 非空时 <see cref="Content"/> 可能为空，调用方应先执行工具并把结果回传给模型。
     /// </summary>
+    public IReadOnlyList<ToolCall>? ToolCalls { get; init; }
+
+    /// <summary>结束原因，如 stop、length、content_filter、tool_calls；接口未返回时为 null。</summary>
     public string? FinishReason { get; init; }
 
     /// <summary>本次调用的 Token 用量。</summary>

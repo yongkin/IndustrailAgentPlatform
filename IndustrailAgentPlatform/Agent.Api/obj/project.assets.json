@@ -37,6 +37,36 @@
           }
         }
       },
+      "MySqlConnector/2.6.1": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/MySqlConnector.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/MySqlConnector.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Agent.Business/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "Agent.Core": "1.0.0",
+          "MySqlConnector": "2.6.1"
+        },
+        "compile": {
+          "bin/placeholder/Agent.Business.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Agent.Business.dll": {}
+        },
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      },
       "Agent.Core/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
@@ -74,6 +104,23 @@
         },
         "runtime": {
           "bin/placeholder/Agent.Runtime.dll": {}
+        },
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      },
+      "Agent.Tools/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "Agent.Business": "1.0.0",
+          "Agent.Core": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Agent.Tools.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Agent.Tools.dll": {}
         },
         "frameworkReferences": [
           "Microsoft.AspNetCore.App"
@@ -118,6 +165,42 @@
         "microsoft.openapi.nuspec"
       ]
     },
+    "MySqlConnector/2.6.1": {
+      "sha512": "MzNSfnHWBc0Mo3zVbYxG+556zuex9obs8NYtwcPCwFahel40e49stH+osjX4k/doEHp4LT/zTtGdax4nlGWhcw==",
+      "type": "package",
+      "path": "mysqlconnector/2.6.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "lib/net10.0/MySqlConnector.dll",
+        "lib/net10.0/MySqlConnector.xml",
+        "lib/net462/MySqlConnector.dll",
+        "lib/net462/MySqlConnector.xml",
+        "lib/net471/MySqlConnector.dll",
+        "lib/net471/MySqlConnector.xml",
+        "lib/net48/MySqlConnector.dll",
+        "lib/net48/MySqlConnector.xml",
+        "lib/net6.0/MySqlConnector.dll",
+        "lib/net6.0/MySqlConnector.xml",
+        "lib/net8.0/MySqlConnector.dll",
+        "lib/net8.0/MySqlConnector.xml",
+        "lib/net9.0/MySqlConnector.dll",
+        "lib/net9.0/MySqlConnector.xml",
+        "lib/netstandard2.0/MySqlConnector.dll",
+        "lib/netstandard2.0/MySqlConnector.xml",
+        "lib/netstandard2.1/MySqlConnector.dll",
+        "lib/netstandard2.1/MySqlConnector.xml",
+        "logo.png",
+        "mysqlconnector.2.6.1.nupkg.sha512",
+        "mysqlconnector.nuspec"
+      ]
+    },
+    "Agent.Business/1.0.0": {
+      "type": "project",
+      "path": "../Agent.Business/Agent.Business.csproj",
+      "msbuildProject": "../Agent.Business/Agent.Business.csproj"
+    },
     "Agent.Core/1.0.0": {
       "type": "project",
       "path": "../Agent.Core/Agent.Core.csproj",
@@ -132,6 +215,11 @@
       "type": "project",
       "path": "../Agent.Runtime/Agent.Runtime.csproj",
       "msbuildProject": "../Agent.Runtime/Agent.Runtime.csproj"
+    },
+    "Agent.Tools/1.0.0": {
+      "type": "project",
+      "path": "../Agent.Tools/Agent.Tools.csproj",
+      "msbuildProject": "../Agent.Tools/Agent.Tools.csproj"
     }
   },
   "projectFileDependencyGroups": {
@@ -139,6 +227,7 @@
       "Agent.Core >= 1.0.0",
       "Agent.Providers >= 1.0.0",
       "Agent.Runtime >= 1.0.0",
+      "Agent.Tools >= 1.0.0",
       "Microsoft.AspNetCore.OpenApi >= 10.0.9"
     ]
   },
@@ -150,11 +239,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\Agent.Api.csproj",
+      "projectUniqueName": "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\Agent.Api.csproj",
       "projectName": "Agent.Api",
-      "projectPath": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\Agent.Api.csproj",
+      "projectPath": "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\Agent.Api.csproj",
       "packagesPath": "C:\\Users\\34270\\.nuget\\packages\\",
-      "outputPath": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\obj\\",
+      "outputPath": "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Api\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "D:\\Program Files (x86)\\DevExpress 21.2\\Components\\Offline Packages",
@@ -181,14 +270,17 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Core\\Agent.Core.csproj": {
-              "projectPath": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Core\\Agent.Core.csproj"
+            "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Core\\Agent.Core.csproj": {
+              "projectPath": "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Core\\Agent.Core.csproj"
             },
-            "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Providers\\Agent.Providers.csproj": {
-              "projectPath": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Providers\\Agent.Providers.csproj"
+            "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Providers\\Agent.Providers.csproj": {
+              "projectPath": "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Providers\\Agent.Providers.csproj"
             },
-            "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Runtime\\Agent.Runtime.csproj": {
-              "projectPath": "D:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Runtime\\Agent.Runtime.csproj"
+            "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Runtime\\Agent.Runtime.csproj": {
+              "projectPath": "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Runtime\\Agent.Runtime.csproj"
+            },
+            "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Tools\\Agent.Tools.csproj": {
+              "projectPath": "d:\\WorkSpace2\\FDE\\IndustrailAgentPlatform\\Agent.Tools\\Agent.Tools.csproj"
             }
           }
         }

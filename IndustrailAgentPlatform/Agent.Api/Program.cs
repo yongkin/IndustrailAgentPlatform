@@ -1,6 +1,8 @@
 using Agent.Providers.Llm;
+using Agent.Runtime.Agents;
 using Agent.Runtime.Conversations;
 using Agent.Runtime.FaultAnalysis;
+using Agent.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddLlmClient(builder.Configuration);
 builder.Services.AddConversationManager(builder.Configuration);
+builder.Services.AddDatabaseTools(builder.Configuration);
+builder.Services.AddAgentRuntime();
 builder.Services.AddFaultAnalysisAgent();
 
 var app = builder.Build();
